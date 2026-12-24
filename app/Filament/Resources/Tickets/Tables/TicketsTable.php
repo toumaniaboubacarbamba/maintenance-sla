@@ -27,6 +27,7 @@ class TicketsTable
                 TextColumn::make('client_id')
                     ->numeric()
                     ->sortable(),
+                    TextColumn::make('declarant.name')->label('Déclaré par')->placeholder('—'),
                 TextColumn::make('sla_level_id')
                     ->numeric()
                     ->sortable(),

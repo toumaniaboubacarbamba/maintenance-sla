@@ -27,6 +27,7 @@ class Ticket extends Model
 
             $ticket->response_due_at = \App\Services\SlaCalculator::addMinutes($start, $sla->response_minutes);
             $ticket->resolution_due_at = \App\Services\SlaCalculator::addMinutes($start, $sla->resolution_minutes);
+            $ticket->created_by = \Illuminate\Support\Facades\Auth::id();
         });
 
         static::updating(function (Ticket $ticket) {
@@ -88,4 +89,6 @@ class Ticket extends Model
 
         return 'En cours';
     }
+
+    public function declarant() { return $this->belongsTo(User::class, 'created_by'); }
 }
