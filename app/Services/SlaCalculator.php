@@ -9,10 +9,13 @@ class SlaCalculator
 {
     public static function addMinutes(CarbonInterface $start, int $minutes): CarbonImmutable
     {
+        $holidays = once(fn () => \App\Models\Holiday::pluck('date')
+    ->map(fn ($d) => substr((string) $d, 0, 10))
+    ->flip());
         $time = CarbonImmutable::instance($start)->startOfMinute();
 
         while (true) {
-            if ($time->isWeekday()) {
+            if ($time->isWeekday() && ! $holidays->has($time->toDateString())) {
                 foreach ([['08:30', '12:30'], ['13:30', '17:30']] as [$open, $close]) {
                     $from = $time->setTimeFromTimeString($open);
                     $to = $time->setTimeFromTimeString($close);

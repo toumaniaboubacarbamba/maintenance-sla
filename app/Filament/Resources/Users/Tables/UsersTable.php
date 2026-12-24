@@ -16,7 +16,7 @@ class UsersTable
         TextColumn::make('name')->label('Nom')->searchable(),
         TextColumn::make('email')->searchable(),
         TextColumn::make('role')->label('Rôle')->badge(),
-        TextColumn::make('client.name')->label('Entreprise'),
+        TextColumn::make('client.name')->label('Service'),
     ])
     ->recordActions([EditAction::make()]);
 }

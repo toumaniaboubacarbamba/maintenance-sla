@@ -19,6 +19,8 @@ use Illuminate\Support\Facades\Auth;
 class ClientResource extends Resource
 {
     protected static ?string $model = Client::class;
+    protected static ?string $modelLabel = 'service';
+protected static ?string $pluralModelLabel = 'services';
     public static function canAccess(): bool
 {
     /** @var \App\Models\User $user */

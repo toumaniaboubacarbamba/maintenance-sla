@@ -9,8 +9,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 
-
-
 class TicketForm
 {
     public static function configure(Schema $schema): Schema
@@ -18,7 +16,7 @@ class TicketForm
         return $schema
             ->components([
                 Select::make('client_id')
-                    ->label('Client')
+                    ->label('Service')
                     ->relationship('client', 'name')
                     ->disabled(fn () => self::estTechnicien())
                     ->required(),
@@ -37,6 +35,7 @@ class TicketForm
                     ->disabled(fn () => self::estTechnicien()),
 
                 TextInput::make('title')
+                    ->label('Objet')
                     ->disabled(fn () => self::estTechnicien())
                     ->required(),
 
@@ -45,6 +44,7 @@ class TicketForm
                     ->columnSpanFull(),
 
                 Select::make('status')
+                    ->label('Statut')
                     ->options([
                         'ouvert' => 'Ouvert',
                         'en_cours' => 'En cours',
@@ -54,15 +54,23 @@ class TicketForm
                     ->required(),
 
                 DateTimePicker::make('response_due_at')
+                    ->label('Prise en charge avant')
+                    ->seconds(false)
                     ->disabled(),
 
                 DateTimePicker::make('resolution_due_at')
+                    ->label('Résolution avant')
+                    ->seconds(false)
                     ->disabled(),
 
                 DateTimePicker::make('responded_at')
+                    ->label('Pris en charge le')
+                    ->seconds(false)
                     ->disabled(),
 
                 DateTimePicker::make('resolved_at')
+                    ->label('Résolu le')
+                    ->seconds(false)
                     ->disabled(),
             ]);
     }

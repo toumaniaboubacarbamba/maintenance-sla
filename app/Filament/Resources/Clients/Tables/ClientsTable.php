@@ -15,11 +15,13 @@ class ClientsTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label('Nom du service')
                     ->searchable(),
                 TextColumn::make('email')
-                    ->label('Email address')
+                    ->label('E-mail')
                     ->searchable(),
                 TextColumn::make('phone')
+                    ->label('Téléphone')
                     ->searchable(),
                 TextColumn::make('created_at')
                     ->dateTime()

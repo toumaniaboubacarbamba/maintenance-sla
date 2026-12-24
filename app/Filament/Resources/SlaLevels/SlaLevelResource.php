@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Auth;
 class SlaLevelResource extends Resource
 {
     protected static ?string $model = SlaLevel::class;
+    protected static ?string $modelLabel = 'niveau SLA';
+protected static ?string $pluralModelLabel = 'niveaux SLA';
 
    public static function canAccess(): bool
 {

@@ -19,6 +19,9 @@ class TicketResource extends Resource
 {
     protected static ?string $model = Ticket::class;
 
+    protected static ?string $modelLabel = 'incident';
+protected static ?string $pluralModelLabel = 'incidents';
+
     public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
 {
     /** @var \App\Models\User $user */

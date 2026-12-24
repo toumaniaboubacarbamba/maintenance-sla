@@ -12,11 +12,13 @@ class ClientForm
         return $schema
             ->components([
                 TextInput::make('name')
+                    ->label('Nom du service')
                     ->required(),
                 TextInput::make('email')
-                    ->label('Email address')
+                    ->label('E-mail')
                     ->email(),
                 TextInput::make('phone')
+                    ->label('Téléphone')
                     ->tel(),
             ]);
     }

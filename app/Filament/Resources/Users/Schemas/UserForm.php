@@ -30,7 +30,7 @@ Select::make('role')
     ->live()
     ->disabled(fn (?User $record) => $record?->id === Auth::id()),
 Select::make('client_id')
-    ->label('Entreprise')
+    ->label('Service')
     ->relationship('client', 'name')
     ->visible(fn ($get) => $get('role') === 'client')
     ->required(),
