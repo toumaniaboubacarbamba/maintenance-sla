@@ -15,7 +15,7 @@ class TicketsTable
         return $table->columns([
     TextColumn::make('title')->label('Objet'),
     TextColumn::make('declarant.name')->label('Déclaré par')->placeholder('—'),
-    TextColumn::make('slaLevel.name')->label('Priorité'),
+    TextColumn::make('slaLevel.name')->label('Priorité')->placeholder('En évaluation'),
     TextColumn::make('status')->label('Statut')->badge(),
     TextColumn::make('created_at')->label('Déclaré le')->dateTime('d/m/Y H:i'),
 ]);

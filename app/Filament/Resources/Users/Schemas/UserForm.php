@@ -25,7 +25,7 @@ TextInput::make('password')
     ->dehydrated(fn (?string $state) => filled($state)),
 Select::make('role')
     ->label('Rôle')
-    ->options(['admin' => 'Admin', 'technicien' => 'Technicien', 'client' => 'Client'])
+    ->options(['admin' => 'Admin', 'technicien' => 'Technicien', 'client' => 'Demandeur'])
     ->required()
     ->live()
     ->disabled(fn (?User $record) => $record?->id === Auth::id()),

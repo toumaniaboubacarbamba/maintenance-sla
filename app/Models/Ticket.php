@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Services\SlaCalculator;
+use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class Ticket extends Model
 {
@@ -18,57 +21,77 @@ class Ticket extends Model
     public function client() { return $this->belongsTo(Client::class); }
     public function slaLevel() { return $this->belongsTo(SlaLevel::class); }
     public function technician() { return $this->belongsTo(User::class, 'technician_id'); }
+    public function declarant() { return $this->belongsTo(User::class, 'created_by'); }
 
     protected static function booted(): void
     {
+        // Avant la création : auteur et échéances
         static::creating(function (Ticket $ticket) {
-            $start = now();
-            $sla = $ticket->slaLevel;
+            $ticket->created_by = Auth::id();
 
-            $ticket->response_due_at = \App\Services\SlaCalculator::addMinutes($start, $sla->response_minutes);
-            $ticket->resolution_due_at = \App\Services\SlaCalculator::addMinutes($start, $sla->resolution_minutes);
-            $ticket->created_by = \Illuminate\Support\Facades\Auth::id();
+            if ($sla = $ticket->slaLevel) {
+                $ticket->response_due_at = SlaCalculator::addMinutes(now(), $sla->response_minutes);
+                $ticket->resolution_due_at = SlaCalculator::addMinutes(now(), $sla->resolution_minutes);
+            }
         });
 
+        // Avant la modification : priorité et dates de traitement
         static::updating(function (Ticket $ticket) {
-            if ($ticket->isDirty('sla_level_id')) {
+            if ($ticket->isDirty('sla_level_id') && $ticket->sla_level_id) {
                 $sla = SlaLevel::find($ticket->sla_level_id);
-                $ticket->response_due_at = \App\Services\SlaCalculator::addMinutes($ticket->created_at, $sla->response_minutes);
-                $ticket->resolution_due_at = \App\Services\SlaCalculator::addMinutes($ticket->created_at, $sla->resolution_minutes);
+                $ticket->response_due_at = SlaCalculator::addMinutes($ticket->created_at, $sla->response_minutes);
+                $ticket->resolution_due_at = SlaCalculator::addMinutes($ticket->created_at, $sla->resolution_minutes);
                 $ticket->sla_alert = null;
             }
-        });
 
-        static::created(function (Ticket $ticket) {
-            $notification = \Filament\Notifications\Notification::make()
-                ->title("Nouvel incident : {$ticket->title}");
+            if ($ticket->status !== 'ouvert') {
+                $ticket->responded_at ??= now();
+            }
 
-            foreach (User::where('role', 'admin')->get() as $admin) {
-                $admin->notifyNow($notification->toDatabase());
+            if ($ticket->status === 'resolu') {
+                $ticket->resolved_at ??= now();
             }
         });
 
+        // Après la création : prévenir les admins
+        static::created(function (Ticket $ticket) {
+            foreach (User::where('role', 'admin')->get() as $admin) {
+                $admin->notifyNow(
+                    Notification::make()->title("Nouvel incident : {$ticket->title}")->toDatabase()
+                );
+            }
+        });
+
+        // Après la modification : prévenir le technicien et le demandeur
         static::updated(function (Ticket $ticket) {
-    if (! $ticket->wasChanged('status')) {
-        return;
-    }
+            if ($ticket->wasChanged('technician_id') && $ticket->technician) {
+                $ticket->technician->notifyNow(
+                    Notification::make()
+                        ->title("Incident affecté : {$ticket->title}")
+                        ->body($ticket->response_due_at
+                            ? "À prendre en charge avant le {$ticket->response_due_at->format('d/m/Y H:i')}"
+                            : 'Priorité à évaluer')
+                        ->toDatabase()
+                );
+            }
 
-    $statut = ['ouvert' => 'Ouvert', 'en_cours' => 'En cours', 'resolu' => 'Résolu'][$ticket->status] ?? $ticket->status;
+            if ($ticket->wasChanged('status')) {
+                $statut = ['ouvert' => 'Ouvert', 'en_cours' => 'En cours', 'resolu' => 'Résolu'][$ticket->status] ?? $ticket->status;
+                $notification = Notification::make()->title("Incident « {$ticket->title} » : {$statut}");
 
-    $notification = \Filament\Notifications\Notification::make()
-        ->title("Incident « {$ticket->title} » : {$statut}");
-
-    $comptes = User::where('role', 'client')->where('client_id', $ticket->client_id)->get();
-
-    foreach ($comptes as $compte) {
-        $compte->notifyNow($notification->toDatabase());
-    }
-});
+                foreach (User::where('role', 'client')->where('client_id', $ticket->client_id)->get() as $compte) {
+                    $compte->notifyNow($notification->toDatabase());
+                }
+            }
+        });
     }
 
     public function etatSla(): string
     {
-        // Heure de l'action si elle a eu lieu, sinon maintenant
+        if (! $this->sla_level_id) {
+            return 'À qualifier';
+        }
+
         $reponse = $this->responded_at ?? now();
         $resolution = $this->resolved_at ?? now();
 
@@ -83,12 +106,10 @@ class Ticket extends Model
 
         $prochaine = $this->responded_at ? $this->resolution_due_at : $this->response_due_at;
 
-        if ($prochaine && \App\Services\SlaCalculator::addMinutes(now(), 60) >= $prochaine) {
+        if ($prochaine && SlaCalculator::addMinutes(now(), 60) >= $prochaine) {
             return 'À risque';
         }
 
         return 'En cours';
     }
-
-    public function declarant() { return $this->belongsTo(User::class, 'created_by'); }
 }

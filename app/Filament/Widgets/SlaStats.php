@@ -22,7 +22,7 @@ class SlaStats extends StatsOverviewWidget
             : '—';
 
         return [
-            Stat::make('Tickets ouverts', $ouverts->count()),
+            Stat::make('Incidents ouverts', $ouverts->count()),
             Stat::make('À risque', $ouverts->filter(fn ($t) => $t->etatSla() === 'À risque')->count())
                 ->color('warning'),
             Stat::make('Dépassés', $ouverts->filter(fn ($t) => $t->etatSla() === 'Dépassé')->count())

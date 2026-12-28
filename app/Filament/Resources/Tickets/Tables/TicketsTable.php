@@ -2,8 +2,7 @@
 
 namespace App\Filament\Resources\Tickets\Tables;
 
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
+use App\Models\Ticket;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -13,62 +12,33 @@ class TicketsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('etat_sla')
                     ->label('SLA')
-                    ->state(fn(\App\Models\Ticket $record) => $record->etatSla())
+                    ->state(fn (Ticket $record) => $record->etatSla())
                     ->badge()
-                    ->color(fn(string $state) => match ($state) {
+                    ->color(fn (string $state) => match ($state) {
+                        'À qualifier' => 'info',
                         'Dépassé' => 'danger',
                         'À risque' => 'warning',
                         'Respecté' => 'success',
                         default => 'gray',
                     }),
-                TextColumn::make('client_id')
-                    ->numeric()
-                    ->sortable(),
-                    TextColumn::make('declarant.name')->label('Déclaré par')->placeholder('—'),
-                TextColumn::make('sla_level_id')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('technician_id')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('title')
-                    ->searchable(),
+                TextColumn::make('title')->label('Objet')->searchable(),
+                TextColumn::make('client.name')->label('Service'),
+                TextColumn::make('declarant.name')->label('Déclaré par')->placeholder('—'),
+                TextColumn::make('slaLevel.name')->label('Priorité')->placeholder('À évaluer'),
+                TextColumn::make('technician.name')->label('Technicien')->placeholder('Non affecté'),
                 TextColumn::make('status')
-                    ->searchable(),
-                TextColumn::make('response_due_at')
-                    ->dateTime()
-                    ->sortable(),
+                    ->label('Statut')
+                    ->formatStateUsing(fn (string $state) => ['ouvert' => 'Ouvert', 'en_cours' => 'En cours', 'resolu' => 'Résolu'][$state] ?? $state),
                 TextColumn::make('resolution_due_at')
-                    ->dateTime()
+                    ->label('Résolution avant')
+                    ->dateTime('d/m/Y H:i')
+                    ->placeholder('—')
                     ->sortable(),
-                TextColumn::make('responded_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('resolved_at')
-                    ->dateTime()
-                    ->sortable(),
-                TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->filters([
-                //
-            ])
-            ->recordActions([
-                EditAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->recordActions([EditAction::make()]);
     }
 }

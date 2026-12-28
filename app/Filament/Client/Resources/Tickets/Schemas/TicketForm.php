@@ -17,10 +17,10 @@ class TicketForm
                 TextInput::make('title')->label('Objet')->required()->maxLength(255),
                 Textarea::make('description')->required()->rows(5),
                 Select::make('sla_level_id')
-                    ->label('Priorité')
-                    ->relationship('slaLevel', 'name')
-                    ->helperText('P1 : service arrêté. P2 : fonction bloquée. P3 : gêne mineure.')
-                    ->required(),
+    ->label('Priorité')
+    ->relationship('slaLevel', 'name')
+    ->helperText('P1 : service arrêté. P2 : fonction bloquée. P3 : gêne mineure.')
+    ->required(),
             ]);
     }
 }
