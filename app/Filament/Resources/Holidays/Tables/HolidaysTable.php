@@ -13,18 +13,23 @@ class HolidaysTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('date', 'asc')
             ->columns([
                 TextColumn::make('date')
-                    ->date()
+                    ->label('Date')
+                    ->date('d/m/Y')
                     ->sortable(),
                 TextColumn::make('name')
+                    ->label('Libellé')
                     ->searchable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('Créé le')
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('Modifié le')
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

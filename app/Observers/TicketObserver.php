@@ -15,16 +15,16 @@ class TicketObserver
     public function updated(Ticket $ticket): void
     {
         if ($ticket->wasChanged('sla_level_id')) {
-            $this->noter($ticket, 'Priorité : ' . ($ticket->slaLevel()->first()?->name ?? 'à évaluer'));
+            $this->noter($ticket, 'Priorité : '.($ticket->slaLevel()->first()?->name ?? 'à évaluer'));
         }
 
         if ($ticket->wasChanged('technician_id')) {
-            $this->noter($ticket, 'Technicien : ' . ($ticket->technician()->first()?->name ?? 'non affecté'));
+            $this->noter($ticket, 'Assigné à : '.($ticket->technician()->first()?->name ?? 'non assigné'));
         }
 
         if ($ticket->wasChanged('status')) {
             $statuts = ['ouvert' => 'Ouvert', 'en_cours' => 'En cours', 'resolu' => 'Résolu'];
-            $this->noter($ticket, 'Statut : ' . ($statuts[$ticket->status] ?? $ticket->status));
+            $this->noter($ticket, 'Statut : '.($statuts[$ticket->status] ?? $ticket->status));
         }
     }
 

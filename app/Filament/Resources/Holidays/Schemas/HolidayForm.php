@@ -13,8 +13,11 @@ class HolidayForm
         return $schema
             ->components([
                 DatePicker::make('date')
+                    ->label('Date')
+                    ->displayFormat('d/m/Y')
                     ->required(),
                 TextInput::make('name')
+                    ->label('Libellé')
                     ->required(),
             ]);
     }

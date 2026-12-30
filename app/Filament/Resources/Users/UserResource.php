@@ -13,15 +13,19 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Auth;
 
 class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
     protected static ?string $modelLabel = 'utilisateur';
-protected static ?string $pluralModelLabel = 'utilisateurs';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static ?string $pluralModelLabel = 'utilisateurs';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
+
+    protected static ?int $navigationSort = 13;
 
     protected static ?string $recordTitleAttribute = 'name';
 
@@ -52,10 +56,10 @@ protected static ?string $pluralModelLabel = 'utilisateurs';
     }
 
     public static function canAccess(): bool
-{
-    /** @var \App\Models\User $user */
-    $user = \Illuminate\Support\Facades\Auth::user();
+    {
+        /** @var User $user */
+        $user = Auth::user();
 
-    return $user->isAdmin();
-}
+        return $user->isAdmin();
+    }
 }

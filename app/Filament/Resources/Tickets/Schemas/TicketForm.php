@@ -2,11 +2,13 @@
 
 namespace App\Filament\Resources\Tickets\Schemas;
 
+use App\Models\Ticket;
+use App\Models\User;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 
 class TicketForm
@@ -18,29 +20,47 @@ class TicketForm
                 Select::make('client_id')
                     ->label('Service')
                     ->relationship('client', 'name')
-                    ->disabled(fn () => self::estTechnicien())
+                    ->default(fn (): ?int => Auth::user()?->isResponsable() ? Auth::user()->client_id : null)
+                    ->disabled(fn (): bool => ! (Auth::user()?->isAdmin() ?? false))
+                    ->dehydrated()
                     ->required(),
 
                 Select::make('sla_level_id')
                     ->label('Niveau SLA')
                     ->relationship('slaLevel', 'name')
-                    ->disabled(fn () => self::estTechnicien())
+                    ->disabled(fn (): bool => self::estTechnicien())
                     ->required(),
 
                 Select::make('technician_id')
-                    ->label('Technicien')
-                    ->relationship('technician', 'name', fn ($query) => $query->where('role', 'technicien'))
+                    ->label('Assigné à')
+                    ->relationship('technician', 'name', function (Builder $query): Builder {
+                        /** @var User|null $user */
+                        $user = Auth::user();
+
+                        if ($user?->isResponsable()) {
+                            return $query
+                                ->whereIn('role', ['responsable', 'technicien'])
+                                ->where('client_id', $user->client_id);
+                        }
+
+                        return $query->whereIn('role', ['admin', 'responsable', 'technicien']);
+                    })
                     ->searchable()
                     ->preload()
-                    ->disabled(fn () => self::estTechnicien()),
+                    ->disabled(fn (): bool => self::estTechnicien()),
 
-                TextInput::make('title')
-                    ->label('Objet')
-                    ->disabled(fn () => self::estTechnicien())
+                Textarea::make('title')
+                    ->label('Description')
+                    ->rows(4)
+                    ->maxLength(2000)
+                    ->disabled(fn (): bool => self::estTechnicien())
+                    ->columnSpanFull()
                     ->required(),
 
                 Textarea::make('description')
-                    ->disabled(fn () => self::estTechnicien())
+                    ->label('Détails historiques')
+                    ->visible(fn (?Ticket $record): bool => filled($record?->description))
+                    ->disabled()
                     ->columnSpanFull(),
 
                 Select::make('status')
@@ -77,9 +97,9 @@ class TicketForm
 
     protected static function estTechnicien(): bool
     {
-        /** @var \App\Models\User $user */
+        /** @var User|null $user */
         $user = Auth::user();
 
-        return ! $user->isAdmin();
+        return $user?->isTechnicien() ?? true;
     }
 }

@@ -1,4 +1,17 @@
-<div style="display:flex;flex-direction:column;gap:.75rem;max-height:20rem;overflow-y:auto">
+<div style="display:flex;flex-direction:column;gap:.75rem;max-height:22rem;overflow-y:auto">
+    <div style="display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;font-size:.82rem;padding:.6rem .75rem;border-radius:.5rem;background:rgba(8,57,8,.06)">
+        @if ($ticket->client)
+            <span><strong>Service :</strong> {{ $ticket->client->name }}</span>
+        @endif
+        <span><strong>Priorité :</strong> {{ $ticket->slaLevel?->name ?? 'En évaluation' }}</span>
+        <span><strong>Délai de résolution :</strong> {{ $ticket->resolution_due_at ? $ticket->resolution_due_at->format('d/m/Y H:i') : 'En évaluation' }}</span>
+        @if ($ticket->technician)
+            <span><strong>Assigné à :</strong> {{ $ticket->technician->name }}</span>
+        @endif
+    </div>
+
+    <div style="white-space:pre-line">{{ $ticket->title }}</div>
+
     @if ($ticket->description)
         <p style="opacity:.8;white-space:pre-line">{{ $ticket->description }}</p>
     @endif

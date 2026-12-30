@@ -17,18 +17,26 @@ class ClientsTable
                 TextColumn::make('name')
                     ->label('Nom du service')
                     ->searchable(),
+                TextColumn::make('responsables.name')
+                    ->label('Responsable(s)')
+                    ->badge()
+                    ->placeholder('Aucun responsable'),
                 TextColumn::make('email')
                     ->label('E-mail')
+                    ->placeholder('—')
                     ->searchable(),
                 TextColumn::make('phone')
                     ->label('Téléphone')
+                    ->placeholder('—')
                     ->searchable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('Créé le')
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('Modifié le')
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

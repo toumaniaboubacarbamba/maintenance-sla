@@ -3,11 +3,21 @@
 namespace App\Filament\Widgets;
 
 use App\Filament\Resources\Tickets\TicketResource;
+use App\Models\User;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Support\Facades\Auth;
 
 class SlaStats extends StatsOverviewWidget
 {
+    public static function canView(): bool
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+
+        return $user !== null && ! $user->isClient();
+    }
+
     protected function getStats(): array
     {
         // Le technicien ne compte que ses tickets
@@ -18,7 +28,7 @@ class SlaStats extends StatsOverviewWidget
         $respectes = $resolus->filter(fn ($t) => $t->etatSla() === 'Respecté')->count();
 
         $taux = $resolus->count()
-            ? round($respectes * 100 / $resolus->count()) . ' %'
+            ? round($respectes * 100 / $resolus->count()).' %'
             : '—';
 
         return [

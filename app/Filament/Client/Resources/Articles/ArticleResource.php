@@ -6,15 +6,20 @@ use App\Models\Article;
 use Filament\Actions\Action;
 use Filament\Resources\Resource;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 class ArticleResource extends Resource
 {
     protected static ?string $model = Article::class;
+
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
+
     protected static ?string $navigationLabel = 'Base de connaissances';
+
     protected static ?string $modelLabel = 'article';
+
     protected static ?string $pluralModelLabel = 'articles';
 
     // Les demandeurs ne voient que les articles publiés
@@ -29,6 +34,11 @@ class ArticleResource extends Resource
             ->columns([
                 TextColumn::make('title')->label('Titre')->searchable(['title', 'content']),
                 TextColumn::make('category')->label('Catégorie')->badge(),
+            ])
+            ->filters([
+                SelectFilter::make('category')
+                    ->label('Catégorie')
+                    ->options(Article::CATEGORIES),
             ])
             ->recordActions([
                 Action::make('lire')

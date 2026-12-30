@@ -8,6 +8,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class SuiviAction
 {
@@ -16,9 +17,9 @@ class SuiviAction
         return Action::make('suivi')
             ->label('Suivi')
             ->icon('heroicon-o-chat-bubble-left-right')
-            ->modalHeading(fn (Ticket $record) => "Suivi : {$record->title}")
+            ->modalHeading(fn (Ticket $record) => 'Suivi : '.Str::limit($record->title, 80))
             ->modalContent(fn (Ticket $record) => view('filament.suivi', [
-                'ticket' => $record,
+                'ticket' => $record->loadMissing(['client', 'slaLevel', 'technician']),
                 'comments' => $record->comments()->with('user')->oldest()->orderBy('id')->get(),
             ]))
             ->schema([
@@ -28,17 +29,24 @@ class SuiviAction
             ->action(function (array $data, Ticket $record) {
                 $record->comments()->create(['user_id' => Auth::id(), 'body' => $data['body']]);
 
-                // Prévenir les autres participants, jamais l'auteur
+                // Prévenir les autres participants (super-admins, responsables du service, déclarant, assigné), jamais l'auteur
+                $responsables = User::where('role', 'responsable')
+                    ->where('client_id', $record->client_id)
+                    ->get();
+
                 $destinataires = User::where('role', 'admin')->get()
+                    ->merge($responsables)
                     ->push($record->declarant, $record->technician)
                     ->filter()
                     ->unique('id')
-                    ->reject(fn (User $user) => $user->id === Auth::id());
+                    ->reject(fn (User $user): bool => $user->id === Auth::id());
+
+                $titre = Str::limit($record->title, 80);
 
                 foreach ($destinataires as $user) {
                     $user->notifyNow(
                         Notification::make()
-                            ->title("Nouveau commentaire : {$record->title}")
+                            ->title("Nouveau commentaire : {$titre}")
                             ->toDatabase()
                     );
                 }

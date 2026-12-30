@@ -8,6 +8,7 @@ use App\Filament\Resources\SlaLevels\Pages\ListSlaLevels;
 use App\Filament\Resources\SlaLevels\Schemas\SlaLevelForm;
 use App\Filament\Resources\SlaLevels\Tables\SlaLevelsTable;
 use App\Models\SlaLevel;
+use App\Models\User;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -18,18 +19,22 @@ use Illuminate\Support\Facades\Auth;
 class SlaLevelResource extends Resource
 {
     protected static ?string $model = SlaLevel::class;
+
     protected static ?string $modelLabel = 'niveau SLA';
-protected static ?string $pluralModelLabel = 'niveaux SLA';
 
-   public static function canAccess(): bool
-{
-    /** @var \App\Models\User $user */
-    $user = Auth::user();
+    protected static ?string $pluralModelLabel = 'niveaux SLA';
 
-    return $user->isAdmin();
-}
+    public static function canAccess(): bool
+    {
+        /** @var User $user */
+        $user = Auth::user();
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+        return $user->isAdmin();
+    }
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
+
+    protected static ?int $navigationSort = 11;
 
     protected static ?string $recordTitleAttribute = 'name';
 

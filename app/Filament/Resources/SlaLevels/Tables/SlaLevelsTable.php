@@ -15,19 +15,26 @@ class SlaLevelsTable
         return $table
             ->columns([
                 TextColumn::make('name')
+                    ->label('Nom')
                     ->searchable(),
                 TextColumn::make('response_minutes')
+                    ->label('Prise en charge')
                     ->numeric()
+                    ->suffix(' min')
                     ->sortable(),
                 TextColumn::make('resolution_minutes')
+                    ->label('Résolution')
                     ->numeric()
+                    ->suffix(' min')
                     ->sortable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('Créé le')
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('Modifié le')
+                    ->dateTime('d/m/Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
