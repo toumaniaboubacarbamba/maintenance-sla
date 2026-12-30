@@ -270,7 +270,7 @@
                 <article class="card">
                     <span class="card-badge">Responsables &amp; membres</span>
                     <h2>Incidents à traiter</h2>
-                    <p>Chaque responsable qualifie le SLA et assigne les tickets de son service à son équipe ou à lui-même ; le Service Technique supervise l’ensemble.</p>
+                    <p>Chaque responsable qualifie le SLA et assigne les tickets de son service à son équipe ou à lui-même.</p>
                 </article>
 
                 <article class="card">
